@@ -21,10 +21,29 @@ const heroSlides = [
   },
 ];
 
+interface Particle {
+  width: number;
+  height: number;
+  left: number;
+  top: number;
+}
+
 export default function HeroSection() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [loaded, setLoaded] = useState(false);
+  const [particles, setParticles] = useState<Particle[]>([]);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Generate particles only once on client side
+  useEffect(() => {
+    const generatedParticles = [...Array(8)].map(() => ({
+      width: Math.random() * 300 + 100,
+      height: Math.random() * 300 + 100,
+      left: Math.random() * 100,
+      top: Math.random() * 100,
+    }));
+    setParticles(generatedParticles);
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => setLoaded(true), 300);
@@ -70,15 +89,15 @@ export default function HeroSection() {
 
       {/* Ambient particles */}
       <div className="absolute inset-0 z-10 pointer-events-none">
-        {[...Array(8)].map((_, i) => (
+        {particles.map((particle, i) => (
           <div
             key={i}
             className="absolute rounded-full bg-gold-400/20 blur-xl"
             style={{
-              width: `${Math.random() * 300 + 100}px`,
-              height: `${Math.random() * 300 + 100}px`,
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
+              width: `${particle.width}px`,
+              height: `${particle.height}px`,
+              left: `${particle.left}%`,
+              top: `${particle.top}%`,
               animation: `float ${6 + i}s ease-in-out infinite`,
               animationDelay: `${i * 0.8}s`,
               opacity: 0.15,
